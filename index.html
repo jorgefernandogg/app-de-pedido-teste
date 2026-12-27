@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gz6tcrZiYvKaCFQ1Z+9KGjg0uYXbWz2EstbKPzAZ0Qs='; style-src 'sha256-RJ06VsnPY6AGAjUpEZ87kf55+IjV9vt95uoiM6OQ8FY='; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#ffc629">
+<meta name="robots" content="noindex, nofollow">
+<title>Pedido Livre (teste)</title>
+<style>
+:root{color-scheme:light;--mostarda:#ffc629;--tinta:#2b130a;--leve:#6d554a;--vermelho:#c3271b;--linha:#eadfd6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--tinta);font:16px/1.45 system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+h1,h2,h3,p,ul,fieldset{margin:0;padding:0;border:0}
+h1{font-size:32px;line-height:1.05;font-weight:900;letter-spacing:-.02em}
+h1:focus{outline:0}
+h2,legend{font-size:21px;line-height:1.2;font-weight:800;padding:0}
+button,input,textarea{font:inherit;color:inherit}
+button,a.botao{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #1c5fd4;outline-offset:2px}
+ul{list-style:none}
+#aviso{background:var(--tinta);color:#fff;font-size:14px;text-align:center;padding:7px 16px}
+.parado{padding:40px 20px;font-size:18px}
+.miolo{max-width:720px;margin:auto;padding:0 16px}
+.topo{background:var(--mostarda);overflow:hidden}
+.topo .miolo{position:relative;min-height:216px;padding-top:28px;padding-bottom:24px}
+.topo h1{font-size:36px;max-width:6.5em}
+.topo p{margin-top:12px;max-width:11em;font-weight:600}
+.topo svg{position:absolute;right:-64px;bottom:-30px;width:214px;height:178px}
+.abas{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--linha)}
+.abas .miolo{display:flex;gap:4px;overflow-x:auto}
+.abas button{flex:none;min-height:52px;padding:0 12px;border:0;background:none;font-weight:700}
+.abas button:first-child{margin-left:-12px}
+.categoria{padding-top:28px}
+.produto{display:grid;grid-template-columns:1fr 76px;gap:14px;align-items:center;width:100%;padding:16px 0;border:0;border-bottom:1px solid var(--linha);background:none;text-align:left}
+.produto b,.produto span{display:block}
+.produto b{font-size:18px}
+.produto .texto{color:var(--leve);font-size:15px;margin:2px 0 6px}
+.produto .preco{font-weight:700}
+.produto svg{width:76px;height:64px}
+.rodape{padding:28px 0 120px;color:var(--leve);font-size:14px}
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--linha)}
+.botao{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:688px;min-height:54px;margin:auto;padding:10px 18px;border:0;border-radius:12px;background:var(--vermelho);color:#fff;font-weight:800;font-size:17px;text-align:center;text-decoration:none}
+.botao.pontas{justify-content:space-between}
+.botao.segundo{background:#fff;color:var(--tinta);box-shadow:inset 0 0 0 2px var(--tinta)}
+.voltar{min-height:48px;margin:8px 0 8px -8px;padding:0 8px;border:0;background:none;font-weight:700}
+.tela{padding-bottom:130px}
+.foto{background:var(--mostarda);display:grid;place-items:center;padding:22px;margin-bottom:22px;border-radius:16px}
+.foto svg{width:190px;height:158px}
+.item .descricao{margin:8px 0 4px;color:var(--leve)}
+.item .preco{font-size:20px;font-weight:800}
+label.campo{display:block;margin-top:18px;font-weight:700}
+.campo small{font-weight:400;color:var(--leve);font-size:14px}
+input[type=text],textarea{display:block;width:100%;margin-top:6px;padding:13px;border:1.5px solid #9c857a;border-radius:10px;background:#fff;font-weight:400}
+textarea{min-height:88px;resize:vertical}
+[aria-invalid=true]{border-color:var(--vermelho)!important;box-shadow:0 0 0 1px var(--vermelho)}
+.erro{color:#a81d12;font-weight:600;font-size:15px;margin-top:6px}
+.passos{display:inline-flex;align-items:center;gap:4px;border:1.5px solid #9c857a;border-radius:10px}
+.passos button{width:46px;height:44px;border:0;background:none;font-size:24px;line-height:1}
+.passos button:disabled{opacity:.3}
+.passos output{min-width:26px;text-align:center;font-weight:800}
+.quantos{display:flex;align-items:center;justify-content:space-between;margin-top:22px;font-weight:700}
+.linha{padding:16px 0;border-bottom:1px solid var(--linha)}
+.linha .cima,.linha .baixo,.conta div{display:flex;justify-content:space-between;gap:16px}
+.linha .cima{font-weight:700}.linha .cima span:last-child,.conta span:last-child{flex:none}
+.linha .obs{color:var(--leve);font-size:15px;margin-top:2px}
+.linha .baixo{align-items:center;margin-top:10px}
+.tirar{min-height:44px;border:0;background:none;text-decoration:underline;color:var(--leve)}
+fieldset{margin-top:32px}
+.opcao{display:flex;align-items:center;gap:12px;min-height:54px;margin-top:10px;padding:8px 14px;border:1.5px solid #9c857a;border-radius:10px;font-weight:700}
+.opcao input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--vermelho)}
+.opcao.marcada{background:#fff3cc;border-color:var(--tinta)}
+.nota{margin-top:10px;color:var(--leve);font-size:15px}
+.conta{margin-top:32px;padding:18px 16px;background:var(--mostarda);border-radius:14px}
+.conta .total{margin-top:8px;font-size:24px;font-weight:900}
+.vazio{padding:32px 0;font-size:18px}
+.fim h1{margin:28px 0 12px}
+.fim .botao{margin-top:14px}
+#mensagem{margin:24px 0 0;padding:16px;background:#fff3cc;border-radius:14px;font:inherit;font-size:15px;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+#copiado{min-height:24px;margin-top:8px;font-weight:600}
+@media(min-width:640px){.topo h1{font-size:50px}.topo svg{right:0;width:320px;height:266px;bottom:-44px}.topo .miolo{min-height:240px}}
+</style>
+</head>
+<body>
+<p id="aviso">Teste: cardápio e preços de exemplo</p>
+<main id="app"><p class="parado">Se esta mensagem não sumir, abra o arquivo no Chrome. A pré-visualização do WhatsApp ou do iPhone pode não funcionar.</p></main>
+<svg width="0" height="0" aria-hidden="true" focusable="false">
+<symbol id="lanche" viewBox="0 0 120 100">
+<path fill="#e8963a" d="M12 44C12 18 34 6 60 6s48 12 48 38z"/><path fill="#c97624" d="M88 13c9 6 13 16 13 31h7c0-15-7-25-20-31z"/><path fill="#f6b661" d="M24 32c4-10 13-16 25-18-9 5-15 10-18 18z"/>
+<g fill="#fff1cf"><ellipse cx="46" cy="21" rx="3.4" ry="2"/><ellipse cx="63" cy="15" rx="3.4" ry="2"/><ellipse cx="78" cy="23" rx="3.4" ry="2"/><ellipse cx="59" cy="29" rx="3.4" ry="2"/><ellipse cx="90" cy="34" rx="3.4" ry="2"/><ellipse cx="38" cy="36" rx="3.4" ry="2"/></g>
+<path fill="#5fa83a" d="M6 48c0-4 4-5 8-5h92c4 0 8 1 8 5s-6 7-11 4c-5 6-11 6-16 0-5 6-12 6-17 0-5 6-13 6-18 0-5 6-12 6-17 0-5 6-12 6-17 0-5 3-12 0-12-4z"/>
+<path fill="#d9382a" d="M15 54h90v6H15z"/><rect x="9" y="60" width="102" height="15" rx="7.5" fill="#5b2c17"/><path fill="#ffc629" d="M12 59h96L92 69 78 60 58 72 40 60z"/><path fill="#401c0d" d="M16 71h88c-2 3-4 4-6 4H22c-2 0-5-1-6-4z"/>
+<path fill="#e8963a" d="M12 77h96v5c0 8-6 13-14 13H26c-8 0-14-5-14-13z"/><path fill="#c97624" d="M13 86c2 6 7 9 13 9h68c6 0 11-3 13-9z"/>
+</symbol>
+<symbol id="pizza" viewBox="0 0 120 100">
+<path fill="#c97624" d="M10 26C40 4 80 4 110 26l-6 11C76 20 44 20 16 37z"/><path fill="#e8963a" d="M10 26C40 4 80 4 110 26l-3 5C78 12 42 12 13 31z"/><path fill="#ffc629" d="M16 37c28-17 60-17 88 0L62 95c-1 2-3 2-4 0z"/><path fill="#eda81c" d="M92 31l12 6-42 58c-1 1-2 2-3 1z"/>
+<g fill="#d9382a"><circle cx="45" cy="42" r="8"/><circle cx="72" cy="38" r="8"/><circle cx="59" cy="63" r="8"/></g><g fill="#5fa83a"><path d="M56 48l7 2-4 4zM80 50l5 4-6 2zM35 51l5 5-6 0zM58 78l5 1-4 5z"/></g>
+</symbol>
+<symbol id="porcao" viewBox="0 0 120 100">
+<g fill="#ffc629"><path d="M32 18l9-2 7 50-9 2zM46 8h9l1 56h-9zM61 14l9-1-3 53-9-1zM76 7l9 2-9 57-8-2zM88 22l8 3-12 42-8-3z"/></g><g fill="#eda81c"><path d="M38 17l3-1 7 50-3 1zM52 8h3l1 56h-3zM67 13h3l-3 53h-3zM82 8l3 1-9 57-3-1zM93 24l3 1-12 42-3-1z"/></g>
+<path fill="#d9382a" d="M24 42c22 14 50 14 72 0l-9 50c0 3-2 4-5 4H38c-3 0-5-1-5-4z"/><path fill="#a8231a" d="M84 48c5-2 8-4 12-6l-9 50c0 3-2 4-5 4h-8z"/>
+</symbol>
+<symbol id="bebida" viewBox="0 0 120 100">
+<path fill="#d9382a" d="M66 2l14-2 1 5-11 2-4 20h-5z"/><path fill="#fff" d="M34 28h52l-7 64c0 3-2 5-5 5H46c-3 0-5-2-5-5z"/><path fill="#d9382a" d="M36 44h48l-4 34H40z"/><path fill="#a8231a" d="M74 44h10l-4 34h-9z"/><path fill="#e3d9cf" d="M76 28h10l-7 64c0 3-2 5-5 5h-6z" opacity=".55"/><rect x="29" y="21" width="62" height="9" rx="4" fill="#5b2c17"/><circle cx="57" cy="61" r="9" fill="#ffc629"/>
+</symbol>
+</svg>
+<script>
+"use strict";
+{
+// Regras do pedido, sem tela. Valores sempre em centavos.
+const LOJA = { nome: 'Lanchonete Exemplo', whatsapp: '5567992047579', taxa: 600 };
+
+const CARDAPIO = [
+  { nome: 'Lanches', desenho: 'lanche', produtos: [
+    { id: 'x-salada', nome: 'X-Salada', preco: 1500, texto: 'Hambúrguer, queijo, alface, tomate e maionese' },
+    { id: 'x-bacon', nome: 'X-Bacon', preco: 1900, texto: 'Hambúrguer, queijo, bacon e maionese' },
+    { id: 'x-tudo', nome: 'X-Tudo', preco: 2450, texto: 'Dois hambúrgueres, queijo, bacon, ovo, presunto e salada' },
+  ] },
+  { nome: 'Pizzas', desenho: 'pizza', produtos: [
+    { id: 'pizza-mussarela', nome: 'Pizza de mussarela', preco: 4200, texto: 'Grande, 8 fatias, com orégano' },
+    { id: 'pizza-calabresa', nome: 'Pizza de calabresa', preco: 4590, texto: 'Grande, 8 fatias, com cebola' },
+  ] },
+  { nome: 'Porções', desenho: 'porcao', produtos: [
+    { id: 'batata', nome: 'Batata frita', preco: 2200, texto: '400 g, serve duas pessoas' },
+    { id: 'batata-especial', nome: 'Batata com queijo e bacon', preco: 2990, texto: '500 g, serve duas pessoas' },
+  ] },
+  { nome: 'Bebidas', desenho: 'bebida', produtos: [
+    { id: 'refrigerante', nome: 'Refrigerante lata', preco: 650, texto: '350 ml. Escreva o sabor na observação' },
+    { id: 'suco', nome: 'Suco de laranja', preco: 990, texto: 'Natural, 400 ml' },
+    { id: 'agua', nome: 'Água mineral', preco: 400, texto: '500 ml, com ou sem gás' },
+  ] },
+];
+
+const PAGAMENTOS = { pix: 'Pix', cartao: 'Cartão na maquininha', dinheiro: 'Dinheiro' };
+const LIMITE = { qtd: 20, obs: 200, nome: 60, rua: 120, bairro: 60, referencia: 120 };
+
+const PRODUTOS = new Map(CARDAPIO.flatMap((c) => c.produtos).map((p) => [p.id, p]));
+const produto = (id) => PRODUTOS.get(id);
+
+const reais = (centavos) =>
+  'R$\u00a0' + Math.floor(centavos / 100).toString().replace(/\B(?=(\d{3})+$)/g, '.') + ',' + String(centavos % 100).padStart(2, '0');
+
+function lerReais(texto) {
+  const t = String(texto).replace(/R\$|\s/g, '');
+  const m = /^(\d{1,3}(?:\.\d{3})+|\d{1,6})(?:[.,](\d{1,2}))?$/.exec(t);
+  return m ? Number(m[1].replace(/\./g, '')) * 100 + Number((m[2] || '').padEnd(2, '0')) : null;
+}
+
+// Uma linha só, sem caracteres de controle, invisíveis ou emoji cortado ao meio.
+function limpar(texto, max) {
+  const t = String(texto == null ? '' : texto)
+    .replace(/[\ud800-\udbff](?![\udc00-\udfff])|([^\ud800-\udbff]|^)[\udc00-\udfff]/g, '$1')
+    .replace(/[\u0000-\u001f\u007f-\u009f\u200b\u200e\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+  return Array.from(t).slice(0, max).join('').trim();
+}
+
+const quantidade = (n) => Math.min(LIMITE.qtd, Math.max(1, Math.floor(Number(n)) || 1));
+
+const linhas = (pedido) => pedido.itens.filter((i) => produto(i.id));
+
+function totais(pedido) {
+  const subtotal = linhas(pedido).reduce((s, i) => s + produto(i.id).preco * quantidade(i.qtd), 0);
+  const taxa = pedido.modo === 'entrega' ? LOJA.taxa : 0;
+  return { subtotal, taxa, total: subtotal + taxa };
+}
+
+function validar(pedido) {
+  const erros = {};
+  if (!linhas(pedido).length) erros.itens = 'Coloque pelo menos um item no carrinho.';
+  if (pedido.modo !== 'entrega' && pedido.modo !== 'retirada') erros.modo = 'Escolha entrega ou retirada.';
+  if (pedido.modo === 'entrega') {
+    if (!limpar(pedido.rua, LIMITE.rua)) erros.rua = 'Informe a rua e o número.';
+    if (!limpar(pedido.bairro, LIMITE.bairro)) erros.bairro = 'Informe o bairro.';
+  }
+  if (!limpar(pedido.nome, LIMITE.nome)) erros.nome = 'Informe seu nome.';
+  if (!Object.keys(PAGAMENTOS).includes(pedido.pagamento)) erros.pagamento = 'Escolha a forma de pagamento.';
+  if (pedido.pagamento === 'dinheiro' && String(pedido.troco).trim()) {
+    const valor = lerReais(pedido.troco);
+    if (valor === null) erros.troco = 'Escreva só o valor, como 50 ou 50,00.';
+    else if (valor < totais(pedido).total) erros.troco = 'O valor é menor que o total do pedido.';
+  }
+  return erros;
+}
+
+function mensagem(pedido) {
+  const t = totais(pedido);
+  const m = ['*Pedido de teste · ' + LOJA.nome + '*', ''];
+  for (const i of linhas(pedido)) {
+    const p = produto(i.id), q = quantidade(i.qtd), obs = limpar(i.obs, LIMITE.obs);
+    m.push(q + 'x ' + p.nome + ' · ' + reais(p.preco * q));
+    if (obs) m.push('   Obs.: ' + obs);
+  }
+  m.push('', 'Itens: ' + reais(t.subtotal));
+  if (pedido.modo === 'entrega') m.push('Entrega: ' + reais(t.taxa));
+  m.push('*Total: ' + reais(t.total) + '*', '', 'Nome: ' + limpar(pedido.nome, LIMITE.nome));
+  if (pedido.modo === 'entrega') {
+    m.push('Endereço: ' + limpar(pedido.rua, LIMITE.rua) + ', ' + limpar(pedido.bairro, LIMITE.bairro));
+    const ref = limpar(pedido.referencia, LIMITE.referencia);
+    if (ref) m.push('Referência: ' + ref);
+  } else m.push('Retirada no balcão');
+  const troco = pedido.pagamento === 'dinheiro' ? lerReais(pedido.troco) : null;
+  m.push('Pagamento: ' + PAGAMENTOS[pedido.pagamento] + (troco ? ', troco para ' + reais(troco) : ''));
+  return m.join('\n');
+}
+
+const linkWhatsApp = (texto) => 'https://wa.me/' + LOJA.whatsapp + '?text=' + encodeURIComponent(texto);
+
+const app = document.getElementById('app');
+const novoPedido = () => ({ itens: [], modo: '', nome: '', rua: '', bairro: '', referencia: '', pagamento: '', troco: '' });
+let pedido = novoPedido(), erros = {}, aberto = null, telas = ['cardapio'], voltando = false;
+
+// Cria elementos sem innerHTML: todo texto entra como texto.
+function el(tag, attrs, ...filhos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'value' || k === 'checked' || k === 'disabled') e[k] = v;
+    else if (v !== null && v !== undefined) e.setAttribute(k, v);
+  }
+  e.append(...filhos.filter((f) => f !== null && f !== undefined));
+  return e;
+}
+function desenho(nome) {
+  const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), u = document.createElementNS(ns, 'use');
+  s.setAttribute('aria-hidden', 'true');
+  u.setAttribute('href', '#' + nome);
+  s.append(u);
+  return s;
+}
+const titulo = (t) => el('h1', { tabindex: '-1' }, t);
+const botaoVoltar = (t) => el('button', { type: 'button', class: 'voltar', onclick: voltar }, '‹ ' + t);
+
+// Navegação: o botão voltar do Android volta uma tela.
+const atual = () => telas[telas.length - 1];
+function ir(tela) {
+  if (voltando) return;
+  telas.push(tela);
+  try { history.pushState({ n: telas.length - 1 }, ''); } catch (e) { /* alguns leitores de arquivo não deixam */ }
+  mostrar(true);
+}
+function recuar(n) {
+  voltando = false;
+  if (n + 1 >= telas.length) return;
+  telas.length = n + 1;
+  mostrar(true);
+}
+function voltarPara(n) {
+  if (voltando) return;
+  voltando = true;
+  const passos = telas.length - 1 - n;
+  if (history.state && history.state.n === telas.length - 1) history.go(-passos);
+  setTimeout(() => voltando && recuar(n), 400);
+}
+function voltar() { voltarPara(telas.length - 2); }
+addEventListener('popstate', (e) => recuar(e.state ? e.state.n : 0));
+
+function mostrar(nova) {
+  const foco = document.activeElement && document.activeElement.id;
+  app.replaceChildren(...TELAS[atual()]());
+  if (nova) {
+    scrollTo(0, 0);
+    app.querySelector('h1').focus({ preventScroll: true });
+  } else if (foco && document.getElementById(foco)) document.getElementById(foco).focus({ preventScroll: true });
+}
+
+function passos(valor, nome, mudar, id) {
+  const b = (sinal, rotulo, delta, parado) => el('button', { type: 'button', id: id + delta, 'aria-label': rotulo + nome, disabled: parado, onclick: () => mudar(quantidade(valor + delta)) }, sinal);
+  return el('div', { class: 'passos' }, b('−', 'Diminuir', -1, valor <= 1), el('output', {}, String(valor)), b('+', 'Aumentar', 1, valor >= LIMITE.qtd));
+}
+
+function telaCardapio() {
+  const n = pedido.itens.reduce((s, i) => s + i.qtd, 0);
+  return [
+    el('header', { class: 'topo' }, el('div', { class: 'miolo' }, titulo(LOJA.nome), el('p', {}, 'Peça aqui e termine pelo WhatsApp.'), desenho('lanche'))),
+    el('nav', { class: 'abas', 'aria-label': 'Categorias' }, el('div', { class: 'miolo' },
+      ...CARDAPIO.map((c) => el('button', { type: 'button', onclick: () => document.getElementById('cat-' + c.desenho).scrollIntoView() }, c.nome)))),
+    el('div', { class: 'miolo' },
+      ...CARDAPIO.map((c) => el('section', { class: 'categoria', id: 'cat-' + c.desenho }, el('h2', {}, c.nome),
+        ...c.produtos.map((p) => el('button', { type: 'button', class: 'produto', onclick: () => { aberto = { id: p.id, desenho: c.desenho, qtd: 1, obs: '' }; ir('item'); } },
+          el('span', {}, el('b', {}, p.nome), el('span', { class: 'texto' }, p.texto), el('span', { class: 'preco' }, reais(p.preco))), desenho(c.desenho))))),
+      el('p', { class: 'rodape' }, 'Pedido Livre, versão de teste. Nada do que você digita fica guardado neste arquivo.')),
+    n ? el('div', { class: 'barra' }, el('button', { type: 'button', class: 'botao pontas', onclick: () => ir('carrinho') },
+      el('span', {}, 'Ver carrinho (' + n + ')'), el('span', {}, reais(totais(pedido).subtotal)))) : null,
+  ].filter(Boolean);
+}
+
+function adicionar() {
+  if (voltando) return;
+  const obs = limpar(aberto.obs, LIMITE.obs);
+  const igual = pedido.itens.find((i) => i.id === aberto.id && i.obs === obs);
+  if (igual) igual.qtd = quantidade(igual.qtd + aberto.qtd);
+  else pedido.itens.push({ id: aberto.id, qtd: aberto.qtd, obs });
+  voltar();
+}
+
+function telaItem() {
+  const p = produto(aberto.id);
+  return [el('div', { class: 'miolo tela item' }, botaoVoltar('Cardápio'),
+    el('div', { class: 'foto' }, desenho(aberto.desenho)), titulo(p.nome),
+    el('p', { class: 'descricao' }, p.texto), el('p', { class: 'preco' }, reais(p.preco)),
+    el('div', { class: 'quantos' }, 'Quantidade', passos(aberto.qtd, '', (q) => { aberto.qtd = q; mostrar(); }, 'qtd')),
+    el('label', { class: 'campo', for: 'obs' }, 'Observação ', el('small', {}, '(opcional)'),
+      el('textarea', { id: 'obs', maxlength: LIMITE.obs, placeholder: 'Ex.: sem cebola', value: aberto.obs, oninput: (e) => { aberto.obs = e.target.value; } }))),
+  el('div', { class: 'barra' }, el('button', { type: 'button', class: 'botao pontas', onclick: adicionar },
+    el('span', {}, 'Adicionar'), el('span', {}, reais(p.preco * aberto.qtd))))];
+}
+
+function avisoErro(id) {
+  return erros[id] ? el('p', { class: 'erro', id: 'erro-' + id }, erros[id]) : null;
+}
+function campo(id, rotulo, extra, attrs) {
+  return el('div', {}, el('label', { class: 'campo', for: id }, rotulo, extra ? el('small', {}, ' ' + extra) : null),
+    el('input', Object.assign({ type: 'text', id, maxlength: LIMITE[id] || 12, autocomplete: 'off', value: pedido[id],
+      'aria-invalid': erros[id] ? 'true' : null, 'aria-describedby': erros[id] ? 'erro-' + id : null,
+      oninput: (e) => {
+        pedido[id] = e.target.value;
+        if (erros[id]) { delete erros[id]; e.target.removeAttribute('aria-invalid'); document.getElementById('erro-' + id).remove(); }
+      } }, attrs)), avisoErro(id));
+}
+function escolha(grupo, valor, rotulo) {
+  const marcada = pedido[grupo] === valor;
+  return el('label', { class: 'opcao' + (marcada ? ' marcada' : '') },
+    el('input', { type: 'radio', name: grupo, id: grupo + '-' + valor, value: valor, checked: marcada, onchange: () => { pedido[grupo] = valor; delete erros[grupo]; mostrar(); } }), rotulo);
+}
+
+function telaCarrinho() {
+  if (!pedido.itens.length) return [el('div', { class: 'miolo tela' }, botaoVoltar('Cardápio'), titulo('Seu pedido'), el('p', { class: 'vazio' }, 'O carrinho está vazio.'))];
+  const t = totais(pedido);
+  return [el('div', { class: 'miolo tela' }, botaoVoltar('Cardápio'), titulo('Seu pedido'),
+    ...pedido.itens.map((i, n) => {
+      const p = produto(i.id);
+      return el('div', { class: 'linha' },
+        el('div', { class: 'cima' }, el('span', {}, p.nome), el('span', {}, reais(p.preco * i.qtd))),
+        i.obs ? el('p', { class: 'obs' }, i.obs) : null,
+        el('div', { class: 'baixo' }, passos(i.qtd, ' ' + p.nome, (q) => { i.qtd = q; mostrar(); }, 'linha' + n),
+          el('button', { type: 'button', class: 'tirar', 'aria-label': 'Remover ' + p.nome, onclick: () => { pedido.itens.splice(n, 1); mostrar(); } }, 'Remover')));
+    }),
+    el('fieldset', {}, el('legend', {}, 'Como você quer receber?'), avisoErro('modo'),
+      escolha('modo', 'entrega', 'Entrega, ' + reais(LOJA.taxa)), escolha('modo', 'retirada', 'Retirada no balcão, sem taxa'),
+      ...(pedido.modo === 'entrega' ? [campo('rua', 'Rua e número'), campo('bairro', 'Bairro'), campo('referencia', 'Complemento ou referência', '(opcional)')] : [])),
+    el('fieldset', {}, el('legend', {}, 'Quem está pedindo?'), campo('nome', 'Seu nome')),
+    el('fieldset', {}, el('legend', {}, 'Como você vai pagar?'), avisoErro('pagamento'),
+      ...Object.keys(PAGAMENTOS).map((v) => escolha('pagamento', v, PAGAMENTOS[v])),
+      pedido.pagamento === 'pix' ? el('p', { class: 'nota' }, 'A loja passa a chave Pix na conversa, e você manda o comprovante por lá.') : null,
+      pedido.pagamento === 'dinheiro' ? campo('troco', 'Troco para quanto?', '(opcional)', { inputmode: 'decimal', placeholder: 'Ex.: 50,00' }) : null),
+    el('div', { class: 'conta' },
+      el('div', {}, el('span', {}, 'Itens'), el('span', {}, reais(t.subtotal))),
+      pedido.modo === 'entrega' ? el('div', {}, el('span', {}, 'Entrega'), el('span', {}, reais(t.taxa))) : null,
+      el('div', { class: 'total' }, el('span', {}, 'Total'), el('span', { id: 'total' }, reais(t.total))))),
+  el('div', { class: 'barra' }, el('button', { type: 'button', class: 'botao', onclick: finalizar }, 'Finalizar no WhatsApp'))];
+}
+
+const ORDEM = ['modo', 'rua', 'bairro', 'nome', 'pagamento', 'troco'];
+function finalizar() {
+  erros = validar(pedido);
+  const primeiro = ORDEM.find((k) => erros[k]);
+  if (primeiro) {
+    mostrar();
+    const alvo = document.getElementById(primeiro) || document.getElementById(primeiro === 'modo' ? 'modo-entrega' : 'pagamento-pix');
+    alvo.focus({ preventScroll: true });
+    alvo.scrollIntoView({ block: 'center' });
+    return;
+  }
+  window.open(linkWhatsApp(mensagem(pedido)), '_blank', 'noopener,noreferrer');
+  ir('final');
+}
+
+async function copiar() {
+  const texto = mensagem(pedido);
+  let ok;
+  try { await navigator.clipboard.writeText(texto); ok = true; } catch (e) {
+    // Arquivo aberto do celular pode não ter acesso à área de transferência moderna.
+    const c = el('textarea', { value: texto, readonly: '' });
+    document.body.append(c); c.select();
+    try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    c.remove();
+  }
+  const aviso = document.getElementById('copiado');
+  if (aviso) aviso.textContent = ok ? 'Mensagem copiada.' : 'Não deu para copiar. Segure o dedo na mensagem e copie.';
+}
+
+function telaFinal() {
+  const texto = mensagem(pedido);
+  return [el('div', { class: 'miolo tela fim' }, titulo('Falta tocar em enviar no WhatsApp'),
+    el('p', {}, 'O pedido só chega à loja depois que você enviar a mensagem. Se o WhatsApp não abriu, use o botão.'),
+    el('a', { class: 'botao', href: linkWhatsApp(texto), target: '_blank', rel: 'noopener noreferrer' }, 'Abrir o WhatsApp'),
+    el('button', { type: 'button', class: 'botao segundo', onclick: copiar }, 'Copiar mensagem'),
+    el('p', { id: 'copiado', role: 'status' }),
+    el('p', { class: 'nota' }, 'Número da loja: ' + LOJA.whatsapp.replace(/^55(..)(.{5})(.{4})$/, '($1) $2-$3')),
+    el('pre', { id: 'mensagem' }, texto),
+    el('button', { type: 'button', class: 'botao segundo', onclick: voltar }, 'Corrigir pedido'),
+    el('button', { type: 'button', class: 'botao segundo', onclick: () => { pedido = novoPedido(); voltarPara(0); } }, 'Fazer outro pedido'))];
+}
+
+const TELAS = { cardapio: telaCardapio, item: telaItem, carrinho: telaCarrinho, final: telaFinal };
+try { history.replaceState({ n: 0 }, ''); } catch (e) { /* idem */ }
+mostrar();
+}
+</script>
+</body>
+</html>
